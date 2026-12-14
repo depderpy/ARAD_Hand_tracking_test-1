@@ -27,7 +27,21 @@ namespace Mediapipe.Unity.Sample.HandLandmarkDetection
     private float palmY;  
     private float palmZ;
 
+    private readonly Vector3[] _landmarks = new Vector3[21];
+    private bool _hasLandmarks = false;
 
+    public bool TryGetLandmarks(Vector3[] buffer)
+    {
+      lock(_palmlock)
+      {
+        if(!_hasLandmarks || buffer == null || buffer.Length <_landmarks.Length)
+        {
+          return false;
+        }
+        System.Array.Copy(_landmarks, buffer, _landmarks.Length);
+        return true;
+      }
+    }
     public bool TryGetPalmCenter(out Vector3 palmCenter)
     {
       lock(_palmlock)
@@ -37,6 +51,9 @@ namespace Mediapipe.Unity.Sample.HandLandmarkDetection
         return _haspalmcenter;
       }
     }
+
+    
+
 
     public override void Stop()
     {
@@ -178,6 +195,7 @@ namespace Mediapipe.Unity.Sample.HandLandmarkDetection
         lock(_palmlock)
         {
             _haspalmcenter = false;
+            _hasLandmarks = false;
         }
 
         _handLandmarkerResultAnnotationController.DrawLater(result);
@@ -198,6 +216,13 @@ namespace Mediapipe.Unity.Sample.HandLandmarkDetection
         palmZ = z;
 
         _haspalmcenter = true;
+
+        for (int i = 0; i < _landmarks.Length && i < landmarks.Count; i++)
+        {
+          _landmarks[i] = new Vector3(landmarks[i].x, landmarks[i].y, landmarks[i].z);
+        }
+        _hasLandmarks = true;
+
       }
 
 
