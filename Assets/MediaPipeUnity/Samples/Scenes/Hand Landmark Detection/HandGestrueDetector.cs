@@ -11,7 +11,7 @@ public enum HandGesture
     OpenPalm
 }
 
-public class HandGestrueDetector : MonoBehaviour
+public class HandGestureDetector : MonoBehaviour
 {
 
     [SerializeField] private HandLandmarkerRunner handRunner;
