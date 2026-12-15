@@ -32,16 +32,38 @@ namespace Mediapipe.Unity.Sample.HandLandmarkDetection
 
     public bool TryGetLandmarks(Vector3[] buffer)
     {
-      lock(_palmlock)
+      lock (_palmlock)
       {
-        if(!_hasLandmarks || buffer == null || buffer.Length <_landmarks.Length)
+        if (!_hasLandmarks || buffer == null || buffer.Length < 21)
         {
           return false;
         }
-        System.Array.Copy(_landmarks, buffer, _landmarks.Length);
+
+        System.Array.Copy(_landmarks, buffer, 21);
         return true;
       }
     }
+
+    private readonly Vector3[] _worldlandmarks = new Vector3[21];
+    private bool _hasWorldLandmarks = false;
+    private bool _isRightHand = false;
+
+    public bool TryGetHandPose(Vector3[] worldbuffer, out bool isRightHand)
+    {
+      lock(_palmlock)
+      {
+        isRightHand = _isRightHand;
+
+        if(!_hasWorldLandmarks || worldbuffer == null || worldbuffer.Length < 21)
+        {
+          return false;
+        } 
+
+        System.Array.Copy(_worldlandmarks, worldbuffer, 21);
+        return true;
+      }
+    }
+
     public bool TryGetPalmCenter(out Vector3 palmCenter)
     {
       lock(_palmlock)
@@ -51,9 +73,6 @@ namespace Mediapipe.Unity.Sample.HandLandmarkDetection
         return _haspalmcenter;
       }
     }
-
-    
-
 
     public override void Stop()
     {
@@ -196,6 +215,7 @@ namespace Mediapipe.Unity.Sample.HandLandmarkDetection
         {
             _haspalmcenter = false;
             _hasLandmarks = false;
+            _hasWorldLandmarks = false;
         }
 
         _handLandmarkerResultAnnotationController.DrawLater(result);
@@ -223,6 +243,21 @@ namespace Mediapipe.Unity.Sample.HandLandmarkDetection
         }
         _hasLandmarks = true;
 
+        if(result.handWorldLandmarks != null && result.handWorldLandmarks.Count >0)
+        {
+          var world = result.handWorldLandmarks[0].landmarks;
+          for (int i = 0; i <21; i++)
+            {
+              _worldlandmarks[i] = new Vector3(world[i].x, world[i].y, world[i].z);
+            }
+            _hasWorldLandmarks = true;
+        }
+        else
+          {
+            _hasWorldLandmarks = false;
+          }
+
+          _isRightHand = result.handedness != null && result.handedness.Count > 0 && result.handedness[0].categories != null && result.handedness[0].categories.Count > 0 && result.handedness[0].categories[0].categoryName == "Right";
       }
 
 

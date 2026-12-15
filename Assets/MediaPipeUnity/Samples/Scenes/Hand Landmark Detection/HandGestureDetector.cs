@@ -8,7 +8,8 @@ public enum HandGesture
     None,
     Unknown,
     Fist,
-    OpenPalm
+    OpenPalm,
+    OpenWrongAngle
 }
 
 public class HandGestureDetector : MonoBehaviour
@@ -29,6 +30,16 @@ public class HandGestureDetector : MonoBehaviour
     //How many of the 4 fingers must be curled to count as a fist
     [SerializeField, Range(1, 4)] private int fingersForFist = 3;
 
+    //Makes sure that only when the palm MUST face up .1= flat and facing stright up, 0 = upright or sideways, negative number = facing down
+    [SerializeField] private bool requirePalmUp = true;
+
+    //This is how much the palm must face up so .1 = falt and facing straight up, 0 = upright or sideways, negative = facing down
+    [SerializeField, Range(-1f, 1f)] private float minPalmUp = 0.45f;
+
+
+    // if 'palm ---> camera' shows a negative number when the palm faces the camera
+    [SerializeField] private bool invertPalmNormal = false;
+
     //How many frames the gesture must be seen in before it counts
     [SerializeField] private int stableFrames = 4;
 
@@ -38,6 +49,7 @@ public class HandGestureDetector : MonoBehaviour
 
     public UnityEvent onFistToOpen;
     public UnityEvent onOpenToFist;
+    public UnityEvent onPalmTurnedAway;
     public UnityEvent onHandLost;
 
     [SerializeField] private bool showDebugOnScreen = true;
@@ -46,14 +58,20 @@ public class HandGestureDetector : MonoBehaviour
     public HandGesture CurrentGesture { get; private set; } = HandGesture.None;
     public int ExtendedCount { get; private set; }
     public int CurledCount { get; private set; }
+    public bool IsRightHand { get; private set; }
+    public float PalmUp { get; private set; }
+    public float PalmToCamera { get; private set; }
 
     private static readonly int[] Tips = { 8, 12, 16, 20 };
     private static readonly int[] Pips = { 6, 10, 14, 18 };
     private static readonly string[] FingerNames = { "Index", "Middle", "Ring", "Pinky" };
 
     private readonly Vector3[] _landmarks = new Vector3[21];
+    private readonly Vector3[] _world = new Vector3[21];
     private readonly float[] _ratios = new float[4];
-
+    private bool _hasWorld;
+    private float _aspect = 1f;
+    
     private HandGesture _candidate = HandGesture.None;
     private int _candidateFrames;
     private float _lastTriggerTime = -999f;
@@ -69,6 +87,7 @@ public class HandGestureDetector : MonoBehaviour
 
         HandGesture raw = ClassifyCurrentFrame();
 
+        //This counts how many frames in a row we see the same raw gesture.
         if(raw == _candidate)
         {
             _candidateFrames++;
@@ -79,6 +98,7 @@ public class HandGestureDetector : MonoBehaviour
             _candidateFrames = 1;
         }
 
+        //Unknown will replace the current gesture of the hand is half open
         if(_candidateFrames >= stableFrames && _candidate != CurrentGesture && _candidate != HandGesture.Unknown)
         {
             ChangeGesture(_candidate);
@@ -92,7 +112,16 @@ public class HandGestureDetector : MonoBehaviour
         {
             ExtendedCount = 0;
             CurledCount = 0;
+            _hasWorld = false;
             return HandGesture.None;
+        }
+
+        _hasWorld = handRunner.TryGetHandPose(_world, out bool isRight);
+
+        if(_hasWorld)
+        {
+            IsRightHand = isRight;
+            UpdatePalmOrientation();
         }
 
         float aspect = 1f;
@@ -105,18 +134,15 @@ public class HandGestureDetector : MonoBehaviour
             }
         }
 
-        Vector3 wrist= ToEvenScale(_landmarks[0], aspect);
+        Vector3 wrist= Point(0);
         
         int extended = 0;
         int curled = 0;
 
         for(int i = 0; i < 4; i++)
         {
-            Vector3 tip = ToEvenScale(_landmarks[Tips[i]], aspect);
-            Vector3 pip = ToEvenScale(_landmarks[Pips[i]], aspect);
-
-            float wristToTip = Vector3.Distance(wrist, tip);
-            float wristToPip = Vector3.Distance(wrist, pip);
+            float wristToTip = Vector3.Distance(wrist, Point(Tips[i]));
+            float wristToPip = Vector3.Distance(wrist, Point(Pips[i]));
 
             float ratio = wristToPip > 0.00001f ? wristToTip / wristToPip: 0f;
             _ratios[i] = ratio;
@@ -136,9 +162,19 @@ public class HandGestureDetector : MonoBehaviour
 
         if(extended >= fingersForOpen)
         {
-            return HandGesture.OpenPalm;
-        }
+            if(!requirePalmUp)
+            {
+                return HandGesture.OpenPalm;
+            }
 
+            if(!_hasWorld)
+            {
+                return HandGesture.Unknown;
+            }
+
+            return PalmUp >= minPalmUp ? HandGesture.OpenPalm : HandGesture.OpenWrongAngle;
+        }
+        
         if(curled >= fingersForFist)
         {
             return HandGesture.Fist;
@@ -146,6 +182,50 @@ public class HandGestureDetector : MonoBehaviour
 
         return HandGesture.Unknown;
     }
+
+    private void UpdatePalmOrientation()
+    {
+        Vector3 wrist = _world[0];
+        Vector3 indexKnuckle = _world[5];
+        Vector3 pinkyKnuckle = _world[17];
+
+        Vector3 normal = Vector3.Cross(indexKnuckle - wrist, pinkyKnuckle - wrist);
+
+        if(IsRightHand)
+        {
+            normal = -normal;
+        }
+
+        if(invertPalmNormal)
+        {
+            normal = -normal;
+        }
+
+        if(normal.sqrMagnitude < 1e-12f)
+        {
+            PalmUp = 0f;
+            PalmToCamera = 0f;
+            return;
+        }
+
+        normal.Normalize();
+
+        PalmUp = Vector3.Dot(normal, Vector3.down);
+        PalmToCamera = Vector3.Dot(normal, Vector3.back);
+
+    }
+
+    private Vector3 Point(int index)
+    {
+        if(_hasWorld)
+        {
+            return _world[index];
+        }
+
+        Vector3 p = _landmarks[index];
+        return new Vector3(p.x * _aspect, p.y, p.z * _aspect);
+    }
+
 
     private void ChangeGesture(HandGesture next)
     {
@@ -198,7 +278,8 @@ public class HandGestureDetector : MonoBehaviour
             };
         }
 
-        string text = $"Gesture: {CurrentGesture}\n" + $"Raw: {_candidate}\n" + $"Extended: {ExtendedCount}/4 Curled{CurledCount}/4 \n";
+        string text = $"Gesture: {CurrentGesture}\n" + $"Raw: {_candidate}\n" + $"Extended: {ExtendedCount}/4 Curled{CurledCount}/4 \n" + $"Hand: {(IsRightHand ? "Right": "Left")} 3D data: {(_hasWorld ? "yes" : "No")} \n"
+        + $"Palm up: {PalmUp:F2} (Need {minPalmUp:F2})\n" + $"Palm ---> Camera: {PalmToCamera:F2} \n" ;
 
         for(int i = 0; i < 4; i++)
         {

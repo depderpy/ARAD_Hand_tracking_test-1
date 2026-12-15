@@ -589,12 +589,18 @@ MonoBehaviour:
   curledRatio: 1
   fingersForOpen: 4
   fingersForFist: 3
+  requirePalmUp: 1
+  minPalmUp: 0.45
+  invertPalmNormal: 1
   stableFrames: 4
   triggerCooldown: 0.5
   onFistToOpen:
     m_PersistentCalls:
       m_Calls: []
   onOpenToFist:
+    m_PersistentCalls:
+      m_Calls: []
+  onPalmTurnedAway:
     m_PersistentCalls:
       m_Calls: []
   onHandLost:

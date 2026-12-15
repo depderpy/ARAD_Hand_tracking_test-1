@@ -47,6 +47,7 @@ public class PalmCharacterSpawner : MonoBehaviour
         gestureDetector.onFistToOpen.AddListener(Show);
         gestureDetector.onOpenToFist.AddListener(Hide);
         gestureDetector.onHandLost.AddListener(Hide);
+        gestureDetector.onPalmTurnedAway.AddListener(Hide);
     }
 
     private void OnDisable()
@@ -59,6 +60,7 @@ public class PalmCharacterSpawner : MonoBehaviour
         gestureDetector.onFistToOpen.RemoveListener(Show);
         gestureDetector.onOpenToFist.RemoveListener(Hide);
         gestureDetector.onHandLost.RemoveListener(Hide);
+        gestureDetector.onPalmTurnedAway.RemoveListener(Hide);
     }
 
     private void Show()
