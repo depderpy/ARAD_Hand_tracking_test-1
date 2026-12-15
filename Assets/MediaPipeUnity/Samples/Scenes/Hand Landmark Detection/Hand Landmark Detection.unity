@@ -654,8 +654,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PalmCharacterSpawner
   gestureDetector: {fileID: 1602269403}
   palmAnchor: {fileID: 1602269405}
-  characterPrefab: {fileID: 1485231294195252146, guid: c18990fc8e2c2624ea6df8c4e4025795, type: 3}
-  sizeRelativeToPalm: 0.8
+  characterPrefab: {fileID: 7768640666009480088, guid: 675d7ee9b6a2844409be61fbf554589c, type: 3}
+  sizeRelativeToPalm: 4
   liftFactor: 0
   positionSmoothing: 0.6
   sizeSmoothing: 0.8
