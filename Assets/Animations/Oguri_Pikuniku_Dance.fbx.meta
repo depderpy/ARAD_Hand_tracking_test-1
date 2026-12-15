@@ -3,7 +3,42 @@ guid: 128f4852f3e27b84795d3e499b9463b4
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: mtl_bdy1006_00
+    second: {fileID: 2100000, guid: bcc0c6dc7f564f34cb56fad071e10996, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: mtl_chr1006_00_eye
+    second: {fileID: 2100000, guid: 35c8d7c645415d046935dbbddddab642, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: mtl_chr1006_00_face
+    second: {fileID: 2100000, guid: 1ad00624fb506c24194a57eab99bbf78, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: mtl_chr1006_00_face.001
+    second: {fileID: 2100000, guid: 161dcd4f26c7ee24ebdbcd6ccbc12c23, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: mtl_chr1006_00_hair
+    second: {fileID: 2100000, guid: 594bf08b3a082804daf6270a2a92d6a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: mtl_chr1006_00_mayu
+    second: {fileID: 2100000, guid: 82ee847f5c5b0fd4f808ec7ce86aac06, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: mtl_tail0001_00
+    second: {fileID: 2100000, guid: bbb4bbed41774714ba1ce1beaaf77b6c, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
