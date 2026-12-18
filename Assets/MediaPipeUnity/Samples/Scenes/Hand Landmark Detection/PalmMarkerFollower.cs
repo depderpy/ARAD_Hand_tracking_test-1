@@ -50,8 +50,11 @@ public class PalmMarkerFollower : MonoBehaviour
             // Snap on first frame, then smooth to reduce jitter.
             _smoothedPosition = _wasVisible ? Vector2.Lerp(target, _smoothedPosition, smoothing) : target;
 
+            //This is what's moving the green square to the actual calculated position.
             palmMarker.anchoredPosition = _smoothedPosition;
-            palmMarker.gameObject.SetActive(true);
+
+            
+            palmMarker.gameObject.SetActive(false);
             _wasVisible = true;
         }
         else

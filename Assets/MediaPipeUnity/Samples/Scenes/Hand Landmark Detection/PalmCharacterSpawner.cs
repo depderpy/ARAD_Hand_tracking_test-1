@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using UnityEngine.Events;
 
 public class PalmCharacterSpawner : MonoBehaviour
 {
@@ -35,6 +36,11 @@ public class PalmCharacterSpawner : MonoBehaviour
     private float _popScale;
     private float _spinAngle;
     private Coroutine _popRoutine;
+
+    public UnityEvent onCharacterShown;
+    public UnityEvent onCharacterHidden;
+
+    public bool IsCharacterVisible => _visible;
     
 
     private void OnEnable()
@@ -80,6 +86,8 @@ public class PalmCharacterSpawner : MonoBehaviour
 
         _instance.SetActive(true);
         StartPop(0f,1f,false);
+
+        onCharacterShown?.Invoke();
     }
 
     public void Hide()
@@ -90,6 +98,8 @@ public class PalmCharacterSpawner : MonoBehaviour
         }
         _visible = false;
         StartPop(_popScale,0f,true);
+
+        onCharacterHidden?.Invoke();
     }
 
     private void LateUpdate()
@@ -111,6 +121,7 @@ public class PalmCharacterSpawner : MonoBehaviour
         _instance.transform.position = _smoothedPosition;
         _instance.transform.localScale = Vector3.one * (_smoothedSize / _modelHeight) * _popScale;
 
+        // THis makes the character face the camera
         Quaternion faceCamera = Quaternion.LookRotation(-cam.forward, cam.up);
 
         if(_isPlaceholder && placeholderSpin != 0f)
@@ -147,6 +158,7 @@ public class PalmCharacterSpawner : MonoBehaviour
         }
         else 
         {
+            //This is mainly for testing before i get the model inside
             _instance = GameObject.CreatePrimitive(PrimitiveType.Cube);
             _instance.name ="PlaceHolder";
             Destroy(_instance.GetComponent<Collider>());

@@ -209,6 +209,7 @@ namespace Mediapipe.Unity.Sample.HandLandmarkDetection
     private void OnHandLandmarkDetectionOutput(HandLandmarkerResult result, Image image, long timestamp)
     {
 
+      //This is when no hand found
       if(result.handLandmarks == null || result.handLandmarks.Count == 0)
       {
         lock(_palmlock)
@@ -221,6 +222,8 @@ namespace Mediapipe.Unity.Sample.HandLandmarkDetection
         _handLandmarkerResultAnnotationController.DrawLater(result);
       return;
       }
+
+      // Take the first hand and calulate the center point using the 4 knuckles and the wrist point
       var landmarks = result.handLandmarks[0].landmarks;
 
       float x = (landmarks[0].x + landmarks[5].x + landmarks[9].x + landmarks[13].x + landmarks[17].x) / 5f;
@@ -229,6 +232,7 @@ namespace Mediapipe.Unity.Sample.HandLandmarkDetection
 
       float z = (landmarks[0].z + landmarks[5].z + landmarks[9].z + landmarks[13].z + landmarks[17].z) / 5f;
 
+      //Save the data that it got and then take turn with the other scripts
       lock(_palmlock)
       {
         palmX = x;

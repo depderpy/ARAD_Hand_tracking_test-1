@@ -46,34 +46,64 @@ public class HandGestureDetector : MonoBehaviour
     //Time between 2 fists to open palm triggers
     [SerializeField] private float triggerCooldown = 0.5f;
 
+    //These are the different alerts that the scripts are listening for 
 
+    //The fist just opened up. Spawn the character
     public UnityEvent onFistToOpen;
+
+    //The palm just closed. Hide the character
     public UnityEvent onOpenToFist;
+
+    //The spawner should hide the character if the palm has turned away
     public UnityEvent onPalmTurnedAway;
+
+    //The spawner should hide the character when the hand is gone
     public UnityEvent onHandLost;
 
     [SerializeField] private bool showDebugOnScreen = true;
     [SerializeField] private bool logTransitions = true;
 
+    //This confirms the gesture starts at nothing
     public HandGesture CurrentGesture { get; private set; } = HandGesture.None;
+
+    //These 2 tells you how many finger is curled or extended
     public int ExtendedCount { get; private set; }
     public int CurledCount { get; private set; }
+
+    //This guesses if the hand is right or left
     public bool IsRightHand { get; private set; }
+
+    //How much of the palm is facing up from -1 to 1
     public float PalmUp { get; private set; }
+
+    //How much the palm is facing the camera from -1 to 1 as well
     public float PalmToCamera { get; private set; }
 
+    //These are the points of the finger tips
     private static readonly int[] Tips = { 8, 12, 16, 20 };
+
+    //These are the points of the knuckles
     private static readonly int[] Pips = { 6, 10, 14, 18 };
     private static readonly string[] FingerNames = { "Index", "Middle", "Ring", "Pinky" };
 
+    //This is the 21 "boxes" for the dots as poisitions on the camera
     private readonly Vector3[] _landmarks = new Vector3[21];
+
+    //This is the 21 "boxes"  for the dots as like a real 3D hand 
     private readonly Vector3[] _world = new Vector3[21];
     private readonly float[] _ratios = new float[4];
     private bool _hasWorld;
+
+    //This is the picture's width / height 
     private float _aspect = 1f;
     
+    //This is the gesture we THINK we are seeing but have not confimed yet
     private HandGesture _candidate = HandGesture.None;
+
+    //This is how many frames in a row we've seen the gesture
     private int _candidateFrames;
+
+    //This makes sure that the first trigger doesn't get blocked
     private float _lastTriggerTime = -999f;
     private GUIStyle _debugStyle;
 
@@ -85,6 +115,7 @@ public class HandGestureDetector : MonoBehaviour
             return;
         }
 
+        //We use raw cuz it's just an unconfirmed guess of the guesture
         HandGesture raw = ClassifyCurrentFrame();
 
         //This counts how many frames in a row we see the same raw gesture.
@@ -172,6 +203,7 @@ public class HandGestureDetector : MonoBehaviour
                 return HandGesture.Unknown;
             }
 
+            //This checking if the palm is like in a presenting gesture to palm facing upwards, if it is not then it's opened at the wrong angle
             return PalmUp >= minPalmUp ? HandGesture.OpenPalm : HandGesture.OpenWrongAngle;
         }
         
@@ -189,6 +221,7 @@ public class HandGestureDetector : MonoBehaviour
         Vector3 indexKnuckle = _world[5];
         Vector3 pinkyKnuckle = _world[17];
 
+        //This is what draws/gives the palm a right angle which we call the palm normal.
         Vector3 normal = Vector3.Cross(indexKnuckle - wrist, pinkyKnuckle - wrist);
 
         if(IsRightHand)
@@ -196,11 +229,13 @@ public class HandGestureDetector : MonoBehaviour
             normal = -normal;
         }
 
+        //The right and left hand are mirror images so for one of them if the arrow points out of the back of hand
         if(invertPalmNormal)
         {
             normal = -normal;
         }
 
+        //this is checking if the arrow is almost zero length
         if(normal.sqrMagnitude < 1e-12f)
         {
             PalmUp = 0f;
@@ -210,11 +245,15 @@ public class HandGestureDetector : MonoBehaviour
 
         normal.Normalize();
 
+        // Measures how much the 2 arrows point the same way
+        // 1 means the same
+        // 0 is right angle
+        //-1 is opposite
         PalmUp = Vector3.Dot(normal, Vector3.down);
         PalmToCamera = Vector3.Dot(normal, Vector3.back);
-
     }
 
+    
     private Vector3 Point(int index)
     {
         if(_hasWorld)
